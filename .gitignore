@@ -8,3 +8,4 @@ apps/extension/dist/
 data/webmemory.db
 data/webmemory.db-wal
 data/webmemory.db-shm
+data/

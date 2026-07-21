@@ -48,6 +48,9 @@ class MemoryListItem(BaseModel):
     summary: str | None = ""
     tags: list[str] = []
     keywords: list[str] = []
+    concepts: list[str] = []
+    learning_points: list[str] = []
+    questions: list[str] = []
 
 
 class MemoryDetail(BaseModel):
@@ -62,6 +65,9 @@ class MemoryDetail(BaseModel):
     summary: str | None = ""
     tags: list[str] = []
     keywords: list[str] = []
+    concepts: list[str] = []
+    learning_points: list[str] = []
+    questions: list[str] = []
     json_data: dict = Field(alias="json")
     markdown_path: str
     json_path: str
@@ -75,6 +81,9 @@ class MemoryVersion(BaseModel):
     summary: str | None = ""
     tags: list[str] = []
     keywords: list[str] = []
+    concepts: list[str] = []
+    learning_points: list[str] = []
+    questions: list[str] = []
     content_hash: str
     markdown_path: str
     json_path: str

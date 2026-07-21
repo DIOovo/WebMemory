@@ -36,6 +36,12 @@ class SQLiteStorage:
             conn.execute("ALTER TABLE page_versions ADD COLUMN tags_json TEXT DEFAULT '[]'")
         if "keywords_json" not in cols:
             conn.execute("ALTER TABLE page_versions ADD COLUMN keywords_json TEXT DEFAULT '[]'")
+        if "concepts_json" not in cols:
+            conn.execute("ALTER TABLE page_versions ADD COLUMN concepts_json TEXT DEFAULT '[]'")
+        if "learning_points_json" not in cols:
+            conn.execute("ALTER TABLE page_versions ADD COLUMN learning_points_json TEXT DEFAULT '[]'")
+        if "questions_json" not in cols:
+            conn.execute("ALTER TABLE page_versions ADD COLUMN questions_json TEXT DEFAULT '[]'")
 
     def save_page(self, page: CleanPage) -> int:
         existing = self.find_page(page)
@@ -87,6 +93,9 @@ class SQLiteStorage:
         summary: str,
         tags: list[str],
         keywords: list[str],
+        concepts: list[str],
+        learning_points: list[str],
+        questions: list[str],
         content_hash: str,
         markdown_path: str,
         json_path: str,
@@ -94,14 +103,17 @@ class SQLiteStorage:
         with self.connect() as conn:
             cur = conn.execute(
                 "INSERT INTO page_versions "
-                "(page_id, markdown, summary, tags_json, keywords_json, content_hash, markdown_path, json_path, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "(page_id, markdown, summary, tags_json, keywords_json, concepts_json, learning_points_json, questions_json, content_hash, markdown_path, json_path, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     page_id,
                     markdown,
                     summary,
                     json.dumps(tags, ensure_ascii=False),
                     json.dumps(keywords, ensure_ascii=False),
+                    json.dumps(concepts, ensure_ascii=False),
+                    json.dumps(learning_points, ensure_ascii=False),
+                    json.dumps(questions, ensure_ascii=False),
                     content_hash,
                     markdown_path,
                     json_path,
@@ -199,6 +211,9 @@ class SQLiteStorage:
                   v.json_path,
                   v.tags_json,
                   v.keywords_json,
+                  v.concepts_json,
+                  v.learning_points_json,
+                  v.questions_json,
                   COALESCE(v.summary, '') AS summary
                 FROM page_versions v
                 JOIN pages p ON p.id = v.page_id
@@ -230,6 +245,9 @@ class SQLiteStorage:
                   COALESCE(v.summary, '') AS summary,
                   v.tags_json,
                   v.keywords_json,
+                  v.concepts_json,
+                  v.learning_points_json,
+                  v.questions_json,
                   v.markdown_path,
                   v.json_path,
                   v.created_at
@@ -258,6 +276,9 @@ class SQLiteStorage:
                   summary,
                   tags_json,
                   keywords_json,
+                  concepts_json,
+                  learning_points_json,
+                  questions_json,
                   content_hash,
                   markdown_path,
                   json_path,
@@ -312,6 +333,9 @@ class SQLiteStorage:
     def _decode_metadata(self, row: dict) -> dict:
         row["tags"] = self._loads_list(row.pop("tags_json", "[]"))
         row["keywords"] = self._loads_list(row.pop("keywords_json", "[]"))
+        row["concepts"] = self._loads_list(row.pop("concepts_json", "[]"))
+        row["learning_points"] = self._loads_list(row.pop("learning_points_json", "[]"))
+        row["questions"] = self._loads_list(row.pop("questions_json", "[]"))
         return row
 
     def _loads_list(self, value: str | None) -> list[str]:

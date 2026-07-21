@@ -3,12 +3,14 @@ from datetime import datetime, timezone
 
 from webmemory.api.schemas import SavePageRequest
 from webmemory.diff.diff_service import DiffService
+from webmemory.enrichment.llm_metadata_extractor import LLMMetadataExtractor
 from webmemory.enrichment.metadata_extractor import MetadataExtractor
 from webmemory.generator.json_generator import JsonGenerator
 from webmemory.generator.markdown_generator import MarkdownGenerator
 from webmemory.memory.chunker import Chunker
 from webmemory.memory.models import RawPage
 from webmemory.parser.readability_parser import ReadabilityParser
+from webmemory.llm.openai_compatible import OpenAICompatibleProvider
 from webmemory.storage.sqlite import SQLiteStorage
 
 
@@ -18,6 +20,7 @@ class PageMemoryService:
         self.markdown_generator = MarkdownGenerator()
         self.json_generator = JsonGenerator()
         self.metadata_extractor = MetadataExtractor()
+        self.llm_metadata_extractor = LLMMetadataExtractor(OpenAICompatibleProvider())
         self.chunker = Chunker()
         self.storage = SQLiteStorage()
         self.diff_service = DiffService()
@@ -53,7 +56,8 @@ class PageMemoryService:
                 "diff_id": None,
             }
 
-        metadata = self.metadata_extractor.extract(clean_page)
+        rule_metadata = self.metadata_extractor.extract(clean_page)
+        metadata = self.llm_metadata_extractor.extract(clean_page, rule_metadata)
         markdown = self.markdown_generator.render(clean_page, metadata)
         json_data = self.json_generator.build(clean_page, metadata)
         chunks = self.chunker.split(clean_page.clean_text)
@@ -68,6 +72,9 @@ class PageMemoryService:
             summary=metadata.summary,
             tags=metadata.tags,
             keywords=metadata.keywords,
+            concepts=metadata.concepts or [],
+            learning_points=metadata.learning_points or [],
+            questions=metadata.questions or [],
             content_hash=content_hash,
             markdown_path=str(markdown_path),
             json_path=str(json_path),

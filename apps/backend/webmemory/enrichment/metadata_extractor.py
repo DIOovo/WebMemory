@@ -11,6 +11,9 @@ class KnowledgeMetadata:
     summary: str
     keywords: list[str]
     tags: list[str]
+    concepts: list[str] | None = None
+    learning_points: list[str] | None = None
+    questions: list[str] | None = None
 
 
 class MetadataExtractor:
@@ -23,4 +26,11 @@ class MetadataExtractor:
         keywords = self.keyword_extractor.extract(page.clean_text)
         tags = self.tag_classifier.classify(page.title, keywords)
         summary = self.summary_generator.generate(page.clean_text)
-        return KnowledgeMetadata(summary=summary, keywords=keywords, tags=tags)
+        return KnowledgeMetadata(
+            summary=summary,
+            keywords=keywords,
+            tags=tags,
+            concepts=[],
+            learning_points=[],
+            questions=[],
+        )

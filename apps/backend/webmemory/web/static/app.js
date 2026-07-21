@@ -2,6 +2,7 @@ const listEl = document.getElementById("memoryList");
 const viewerEl = document.getElementById("markdownViewer");
 const metaEl = document.getElementById("detailMeta");
 const openSourceEl = document.getElementById("openSource");
+const learningNotesEl = document.getElementById("learningNotes");
 const versionListEl = document.getElementById("versionList");
 const diffViewEl = document.getElementById("diffView");
 const refreshEl = document.getElementById("refresh");
@@ -171,6 +172,7 @@ async function searchMemories(query) {
 async function loadDetail(id) {
   viewerEl.textContent = "Loading...";
   metaEl.textContent = "";
+  learningNotesEl.textContent = "";
   versionListEl.textContent = "";
   diffViewEl.textContent = "";
   openSourceEl.style.visibility = "hidden";
@@ -180,6 +182,7 @@ async function loadDetail(id) {
     viewerEl.textContent = memory.markdown || "";
     const tags = (memory.tags || []).join(", ");
     metaEl.textContent = `${memory.title} · ${memory.domain} · ${formatDate(memory.created_at)}${tags ? ` · ${tags}` : ""}\n${memory.summary || ""}`;
+    renderLearningNotes(memory);
     openSourceEl.href = memory.url;
     openSourceEl.style.visibility = "visible";
     await Promise.all([loadVersions(id), loadLatestDiff(id)]);
@@ -190,6 +193,46 @@ async function loadDetail(id) {
     viewerEl.textContent = "";
     metaEl.textContent = error instanceof Error ? error.message : "Failed to load memory.";
   }
+}
+
+function renderLearningNotes(memory) {
+  learningNotesEl.innerHTML = "";
+  learningNotesEl.append(
+    learningCard("Summary", memory.summary || "No summary."),
+    learningCard("Concepts", memory.concepts || []),
+    learningCard("Learning Points", memory.learning_points || []),
+    learningCard("Questions", memory.questions || [])
+  );
+}
+
+function learningCard(title, value) {
+  const card = document.createElement("section");
+  card.className = "learning-card";
+  const label = document.createElement("strong");
+  label.textContent = title;
+  card.append(label);
+
+  if (Array.isArray(value)) {
+    if (!value.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "None.";
+      card.append(empty);
+      return card;
+    }
+    const list = document.createElement("ul");
+    for (const item of value) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.append(li);
+    }
+    card.append(list);
+    return card;
+  }
+
+  const text = document.createElement("p");
+  text.textContent = value;
+  card.append(text);
+  return card;
 }
 
 async function loadVersions(id) {

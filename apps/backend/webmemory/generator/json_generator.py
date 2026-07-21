@@ -16,6 +16,9 @@ class JsonGenerator:
             "summary": metadata.summary if metadata else self._summary(page.clean_text),
             "keywords": metadata.keywords if metadata else [],
             "tags": metadata.tags if metadata else [],
+            "concepts": metadata.concepts if metadata else [],
+            "learning_points": metadata.learning_points if metadata else [],
+            "questions": metadata.questions if metadata else [],
             "content": page.clean_text,
             "created_at": page.created_at,
         }

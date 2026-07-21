@@ -217,6 +217,53 @@ h2 {
   white-space: pre-line;
 }
 
+.learning-notes {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.learning-notes h3 {
+  margin: 0 0 10px;
+  color: #374151;
+  font-size: 12px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.learning-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.learning-card {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fcfcfd;
+}
+
+.learning-card strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #111827;
+  font-size: 12px;
+}
+
+.learning-card p,
+.learning-card ul {
+  margin: 0;
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.learning-card ul {
+  padding-left: 18px;
+}
+
 .memory-sidecars {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -284,8 +331,8 @@ h2 {
 }
 
 .markdown-viewer {
-  min-height: calc(100vh - 390px);
-  max-height: calc(100vh - 390px);
+  min-height: calc(100vh - 520px);
+  max-height: calc(100vh - 520px);
   margin: 0;
   overflow: auto;
   padding: 18px;
@@ -323,6 +370,10 @@ h2 {
   }
 
   .memory-sidecars {
+    grid-template-columns: 1fr;
+  }
+
+  .learning-notes-grid {
     grid-template-columns: 1fr;
   }
 }

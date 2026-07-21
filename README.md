@@ -40,6 +40,22 @@ curl -X POST http://127.0.0.1:8765/api/save-page \
 curl "http://127.0.0.1:8765/api/search?q=WebMemory"
 ```
 
+## Optional LLM Enrichment
+
+WebMemory works without an API key. When OpenAI-compatible settings are present,
+the save pipeline adds LLM-generated concepts, learning points, and questions.
+
+Create `/Users/gaoheyang/Desktop/sea/WebMemory/apps/backend/.env`:
+
+```env
+OPENAI_API_KEY=your-key
+OPENAI_BASE_URL=https://api.openai.com/v1
+MODEL=gpt-4.1-mini
+```
+
+If the LLM call fails or returns invalid JSON, WebMemory falls back to rule-based
+summary, tags, and keywords.
+
 ## Chrome Extension
 
 Build the extension:
