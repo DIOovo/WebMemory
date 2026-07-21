@@ -1,0 +1,1 @@
+"""Page memory domain layer."""

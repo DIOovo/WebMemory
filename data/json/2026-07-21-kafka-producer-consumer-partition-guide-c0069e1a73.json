@@ -1,0 +1,26 @@
+{
+  "title": "Kafka Producer Consumer Partition Guide",
+  "url": "https://example.com/kafka-enrichment",
+  "canonical_url": null,
+  "summary": "Kafka Producer Consumer Partition Guide Kafka producer and consumer applications use topics partitions and brokers for event streaming. A partition lets Kafka scale message queue workloads across consumers.",
+  "keywords": [
+    "kafka",
+    "consumer",
+    "partition",
+    "producer",
+    "across",
+    "applications",
+    "brokers",
+    "consumers",
+    "event",
+    "guide",
+    "lets",
+    "message"
+  ],
+  "tags": [
+    "kafka",
+    "message queue"
+  ],
+  "content": "Kafka Producer Consumer Partition Guide\nKafka producer and consumer applications use topics partitions and brokers for event streaming.\nA partition lets Kafka scale message queue workloads across consumers.",
+  "created_at": "2026-07-21T03:00:00Z"
+}

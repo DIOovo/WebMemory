@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+apps/extension/dist/
+data/webmemory.db
+data/webmemory.db-wal
+data/webmemory.db-shm

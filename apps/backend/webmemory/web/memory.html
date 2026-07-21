@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebMemory</title>
+    <link rel="stylesheet" href="/web/static/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>WebMemory</h1>
+        <p>Local knowledge memory for saved web pages</p>
+      </div>
+      <a class="api-link" href="/api/memories" target="_blank" rel="noreferrer">JSON API</a>
+    </header>
+
+    <main class="layout">
+      <section class="panel list-panel" aria-labelledby="saved-title">
+        <div class="panel-head">
+          <h2 id="saved-title">Saved Page Memories</h2>
+          <button id="refresh" type="button">Refresh</button>
+        </div>
+        <form id="searchForm" class="search-form">
+          <input id="searchInput" type="search" placeholder="Search WebMemory" autocomplete="off" />
+          <button type="submit">Search</button>
+          <button id="clearSearch" type="button">Clear</button>
+        </form>
+        <div id="listStatus" class="list-status"></div>
+        <div id="memoryList" class="memory-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel detail-panel" aria-labelledby="detail-title">
+        <div class="panel-head">
+          <h2 id="detail-title">Markdown</h2>
+          <a id="openSource" class="source-link" href="#" target="_blank" rel="noreferrer">Open Source</a>
+        </div>
+        <div id="detailMeta" class="detail-meta">Select a saved page to inspect its knowledge asset.</div>
+        <div class="memory-sidecars">
+          <section>
+            <h3>Versions</h3>
+            <div id="versionList" class="version-list"></div>
+          </section>
+          <section>
+            <h3>Changes</h3>
+            <div id="diffView" class="diff-view"></div>
+          </section>
+        </div>
+        <pre id="markdownViewer" class="markdown-viewer"></pre>
+      </section>
+    </main>
+
+    <script type="module" src="/web/static/app.js"></script>
+  </body>
+</html>
