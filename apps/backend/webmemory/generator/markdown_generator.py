@@ -22,7 +22,7 @@ class MarkdownGenerator:
             f"## Learning Points\n\n{self._bullets(learning_points)}\n"
             f"## Questions\n\n{self._bullets(questions)}\n"
             "## Content\n\n"
-            f"{page.clean_text}\n\n"
+            f"{page.markdown_content or page.clean_text}\n\n"
             "---\n\n"
             "## Tags\n\n"
             + "".join(f"- {tag}\n" for tag in tags)

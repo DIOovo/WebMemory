@@ -99,3 +99,37 @@ class MemoryDiff(BaseModel):
     removed_text: str | None = ""
     changed_summary: str | None = ""
     created_at: str
+
+
+class CrawlRequest(BaseModel):
+    url: str = Field(..., min_length=1)
+    max_depth: int = Field(3, ge=0, le=6)
+    max_pages: int = Field(100, ge=1, le=500)
+
+
+class CrawlStartResponse(BaseModel):
+    task_id: int
+    status: str
+
+
+class CrawlTaskStatus(BaseModel):
+    id: int
+    root_url: str
+    status: str
+    error: str | None = ""
+    pages: int = 0
+    created_at: str
+    updated_at: str
+
+
+class SiteMapPageResponse(BaseModel):
+    title: str
+    url: str
+    depth: int
+    status: str
+    page_id: int | None = None
+
+
+class SiteMapResponse(BaseModel):
+    root: str
+    pages: list[SiteMapPageResponse]

@@ -9,17 +9,64 @@ from webmemory.memory.models import CleanPage
 
 class JsonGenerator:
     def build(self, page: CleanPage, metadata: KnowledgeMetadata | None = None) -> dict:
-        return {
-            "title": page.title,
-            "url": page.url,
-            "canonical_url": page.canonical_url,
+        enrichment = {
             "summary": metadata.summary if metadata else self._summary(page.clean_text),
             "keywords": metadata.keywords if metadata else [],
             "tags": metadata.tags if metadata else [],
             "concepts": metadata.concepts if metadata else [],
             "learning_points": metadata.learning_points if metadata else [],
             "questions": metadata.questions if metadata else [],
-            "content": page.clean_text,
+        }
+        return {
+            "title": page.title,
+            "url": page.url,
+            "metadata": {
+                "canonical_url": page.canonical_url,
+                "domain": page.domain,
+                "created_at": page.created_at,
+            },
+            "content": {
+                "markdown": page.markdown_content or page.clean_text,
+                "plain_text": page.clean_text,
+            },
+            "sections": [
+                {
+                    "level": section.level,
+                    "title": section.title,
+                    "markdown": section.markdown,
+                    "plain_text": section.plain_text,
+                }
+                for section in page.sections
+            ],
+            "code_blocks": [
+                {
+                    "language": code_block.language,
+                    "code": code_block.code,
+                }
+                for code_block in page.code_blocks
+            ],
+            "links": [
+                {
+                    "text": link.text,
+                    "url": link.url,
+                }
+                for link in page.links
+            ],
+            "images": [
+                {
+                    "alt": image.alt,
+                    "src": image.src,
+                    "title": image.title,
+                }
+                for image in page.images
+            ],
+            "enrichment": enrichment,
+            "summary": enrichment["summary"],
+            "keywords": enrichment["keywords"],
+            "tags": enrichment["tags"],
+            "concepts": enrichment["concepts"],
+            "learning_points": enrichment["learning_points"],
+            "questions": enrichment["questions"],
             "created_at": page.created_at,
         }
 

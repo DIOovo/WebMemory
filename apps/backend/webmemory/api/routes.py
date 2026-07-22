@@ -1,6 +1,20 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 
-from webmemory.api.schemas import MemoryDetail, MemoryDiff, MemoryListItem, MemoryVersion, SavePageRequest, SavePageResponse, SearchResult
+from webmemory.api.schemas import (
+    CrawlRequest,
+    CrawlStartResponse,
+    CrawlTaskStatus,
+    MemoryDetail,
+    MemoryDiff,
+    MemoryListItem,
+    MemoryVersion,
+    SavePageRequest,
+    SavePageResponse,
+    SearchResult,
+    SiteMapPageResponse,
+    SiteMapResponse,
+)
+from webmemory.crawler.crawler_service import CrawlerService
 from webmemory.memory.page_memory_service import PageMemoryService
 from webmemory.retrieval.search_service import SearchService
 from webmemory.storage.sqlite import SQLiteStorage
@@ -54,3 +68,50 @@ def list_versions(memory_id: int) -> list[MemoryVersion]:
 def latest_diff(memory_id: int) -> MemoryDiff | None:
     row = SQLiteStorage().latest_diff(memory_id)
     return MemoryDiff(**row) if row else None
+
+
+@router.post("/crawl", response_model=CrawlStartResponse)
+def start_crawl(payload: CrawlRequest, background_tasks: BackgroundTasks) -> CrawlStartResponse:
+    crawler = CrawlerService()
+    try:
+        task_id = crawler.start_crawl(
+            payload.url,
+            max_depth=payload.max_depth,
+            max_pages=payload.max_pages,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    background_tasks.add_task(
+        CrawlerService().crawl,
+        task_id,
+        payload.url,
+        payload.max_depth,
+        payload.max_pages,
+    )
+    return CrawlStartResponse(task_id=task_id, status="running")
+
+
+@router.get("/crawl/{task_id}", response_model=CrawlTaskStatus)
+def get_crawl_status(task_id: int) -> CrawlTaskStatus:
+    row = CrawlerService().get_task(task_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Crawl task not found.")
+    return CrawlTaskStatus(**row)
+
+
+@router.get("/crawl/{task_id}/map", response_model=SiteMapResponse)
+def get_crawl_map(task_id: int) -> SiteMapResponse:
+    site_map = CrawlerService().get_map(task_id)
+    if site_map is None:
+        raise HTTPException(status_code=404, detail="Crawl task not found.")
+    return SiteMapResponse(
+        root=site_map.root_url,
+        pages=[SiteMapPageResponse(**page.__dict__) for page in site_map.pages],
+    )
+
+
+@router.get("/sites", response_model=list[CrawlTaskStatus])
+def list_sites(limit: int = Query(100, ge=1, le=500)) -> list[CrawlTaskStatus]:
+    rows = CrawlerService().list_sites(limit=limit)
+    return [CrawlTaskStatus(**row) for row in rows]

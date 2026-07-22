@@ -71,3 +71,33 @@ CREATE VIRTUAL TABLE IF NOT EXISTS pages_fts USING fts5(
   url,
   content
 );
+
+CREATE TABLE IF NOT EXISTS crawl_tasks (
+  id INTEGER PRIMARY KEY,
+  root_url TEXT NOT NULL,
+  status TEXT NOT NULL,
+  error TEXT DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_crawl_tasks_root_url ON crawl_tasks(root_url);
+CREATE INDEX IF NOT EXISTS idx_crawl_tasks_status ON crawl_tasks(status);
+
+CREATE TABLE IF NOT EXISTS crawled_pages (
+  id INTEGER PRIMARY KEY,
+  task_id INTEGER NOT NULL,
+  url TEXT NOT NULL,
+  title TEXT DEFAULT '',
+  depth INTEGER NOT NULL DEFAULT 0,
+  page_id INTEGER,
+  status TEXT NOT NULL,
+  error TEXT DEFAULT '',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(task_id) REFERENCES crawl_tasks(id) ON DELETE CASCADE,
+  FOREIGN KEY(page_id) REFERENCES pages(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_crawled_pages_task_id ON crawled_pages(task_id);
+CREATE INDEX IF NOT EXISTS idx_crawled_pages_url ON crawled_pages(url);
+CREATE INDEX IF NOT EXISTS idx_crawled_pages_page_id ON crawled_pages(page_id);

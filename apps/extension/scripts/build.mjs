@@ -7,12 +7,22 @@ rmSync("dist", { recursive: true, force: true });
 await esbuild.build({
   entryPoints: {
     content: "src/content.ts",
-    background: "src/background.ts",
     "popup/popup": "src/popup/popup.ts"
   },
   outdir: "dist",
   bundle: true,
   format: "iife",
+  target: "es2022",
+  sourcemap: false
+});
+
+await esbuild.build({
+  entryPoints: {
+    background: "src/background.ts"
+  },
+  outdir: "dist",
+  bundle: true,
+  format: "esm",
   target: "es2022",
   sourcemap: false
 });

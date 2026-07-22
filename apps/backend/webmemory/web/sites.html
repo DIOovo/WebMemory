@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebMemory Sites</title>
+    <link rel="stylesheet" href="/web/static/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>WebMemory Sites</h1>
+        <p>Website-level knowledge capture and site maps</p>
+      </div>
+      <div class="topbar-actions">
+        <a class="api-link" href="/memory">Page Memories</a>
+        <a class="api-link" href="/api/sites" target="_blank" rel="noreferrer">JSON API</a>
+      </div>
+    </header>
+
+    <main class="layout sites-layout">
+      <section class="panel list-panel" aria-labelledby="crawl-title">
+        <div class="panel-head">
+          <h2 id="crawl-title">Website Crawls</h2>
+          <button id="refreshSites" type="button">Refresh</button>
+        </div>
+        <form id="crawlForm" class="crawl-form">
+          <input id="crawlUrl" type="url" placeholder="https://fastapi.tiangolo.com/" required />
+          <div class="crawl-options">
+            <label>
+              Depth
+              <input id="maxDepth" type="number" min="0" max="6" value="2" />
+            </label>
+            <label>
+              Pages
+              <input id="maxPages" type="number" min="1" max="500" value="25" />
+            </label>
+          </div>
+          <button type="submit">Start Crawl</button>
+        </form>
+        <div id="siteStatus" class="list-status"></div>
+        <div id="siteList" class="memory-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel detail-panel" aria-labelledby="map-title">
+        <div class="panel-head">
+          <h2 id="map-title">Site Knowledge Map</h2>
+          <a id="openRoot" class="source-link" href="#" target="_blank" rel="noreferrer">Open Site</a>
+        </div>
+        <div id="mapMeta" class="detail-meta">Start or select a website crawl to inspect its map.</div>
+        <div id="siteMap" class="site-map"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/web/static/sites.js"></script>
+  </body>
+</html>

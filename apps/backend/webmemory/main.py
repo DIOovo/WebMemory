@@ -37,6 +37,10 @@ def create_app() -> FastAPI:
     def memory_browser() -> HTMLResponse:
         return HTMLResponse((WEB_DIR / "memory.html").read_text(encoding="utf-8"))
 
+    @app.get("/sites", response_class=HTMLResponse)
+    def sites_browser() -> HTMLResponse:
+        return HTMLResponse((WEB_DIR / "sites.html").read_text(encoding="utf-8"))
+
     return app
 
 

@@ -1,11 +1,13 @@
 import { SavePageError, savePage } from "./services/apiClient";
 import { capturePage } from "./services/pageCapture";
 import { FloatingSaveButton } from "./ui/floatingButton";
+import { FloatingPositionManager } from "./ui/positionManager";
 import { ToastManager } from "./ui/toast";
 
 const HOST_ID = "webmemory-shadow-host";
+const positionManager = new FloatingPositionManager();
 
-function createHost(): ShadowRoot | null {
+function createHost(): { host: HTMLDivElement; shadow: ShadowRoot } | null {
   if (document.getElementById(HOST_ID)) {
     return null;
   }
@@ -14,7 +16,7 @@ function createHost(): ShadowRoot | null {
   host.id = HOST_ID;
   const shadow = host.attachShadow({ mode: "open" });
   document.documentElement.appendChild(host);
-  return shadow;
+  return { host, shadow };
 }
 
 function normalizeError(error: unknown): string {
@@ -30,14 +32,19 @@ function normalizeError(error: unknown): string {
   return "Connection failed.";
 }
 
-function mount(): void {
+async function mount(): Promise<void> {
+  if (await positionManager.isDisabled()) {
+    return;
+  }
+
   const root = createHost();
   if (!root) {
     return;
   }
-
   const toast = new ToastManager();
   const button = new FloatingSaveButton({
+    positionManager,
+    onClose: () => root.host.remove(),
     onSave: async () => {
       button.setState("saving");
 
@@ -65,8 +72,14 @@ function mount(): void {
     }
   });
 
-  toast.mount(root);
-  button.mount(root);
+  toast.mount(root.shadow);
+  await button.mount(root.shadow);
 }
 
-mount();
+chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type === "WEBMEMORY_SHOW_BUTTON") {
+    void mount();
+  }
+});
+
+void mount();
